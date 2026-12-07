@@ -1,0 +1,24 @@
+$ python -m modelscan_lite samples samples
+wrote samples\checkpoint.pt
+wrote samples\custom_head.pkl
+wrote samples\model.safetensors
+wrote samples\pytorch_model.bin
+wrote samples\renamed.safetensors
+wrote samples\state_dict.pkl
+
+now run: python -m modelscan_lite scan samples
+[exit 0, 0.76s]
+$ python -m modelscan_lite scan samples
+[MALICIOUS] samples\checkpoint.pt (zip/pytorch)
+    dangerous os.getcwd  @ byte 71
+[REVIEW   ] samples\custom_head.pkl (pickle)
+    unknown   mylib.layers.CustomHead  @ byte 2
+[CLEAN    ] samples\model.safetensors (safetensors)
+[MALICIOUS] samples\pytorch_model.bin (pickle)
+    dangerous os.getcwd  @ byte 50
+[ERROR    ] samples\renamed.safetensors (safetensors)
+    error     header length 8585922517832590376 exceeds file/limit
+[CLEAN    ] samples\state_dict.pkl (pickle)
+
+6 file(s) scanned
+[exit 2, 1.25s]

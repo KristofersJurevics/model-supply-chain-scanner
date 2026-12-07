@@ -18,3 +18,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
+      - name: Scan the generated samples (must exit 2)
+        run: |
+          python -m modelscan_lite samples samples
+          set +e; python -m modelscan_lite scan samples; rc=$?; set -e
+          test "$rc" -eq 2

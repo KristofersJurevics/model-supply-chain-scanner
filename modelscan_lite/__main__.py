@@ -3,6 +3,7 @@
   python -m modelscan_lite scan  <file-or-dir> [--json]   exit 0 clean, 1 review/error, 2 malicious
   python -m modelscan_lite pin   <dir>                     write model.manifest.json
   python -m modelscan_lite verify <dir>                    check against model.manifest.json
+  python -m modelscan_lite samples <dir>                   write harmless sample artifacts to scan
 """
 import argparse
 import json
@@ -11,6 +12,7 @@ from pathlib import Path
 
 from . import manifest
 from .formats import iter_model_files, scan_file
+from .samples import write_samples
 
 EXIT = {"clean": 0, "review": 1, "error": 1, "malicious": 2}
 
@@ -42,10 +44,16 @@ def main(argv=None) -> int:
     s.add_argument("--json", action="store_true")
     for name in ("pin", "verify"):
         sub.add_parser(name).add_argument("dir")
+    sub.add_parser("samples", help="write harmless sample artifacts (never weaponized)").add_argument("dir")
     args = ap.parse_args(argv)
 
     if args.cmd == "scan":
         return cmd_scan(args.target, args.json)
+    if args.cmd == "samples":
+        for p in write_samples(args.dir):
+            print(f"wrote {p}")
+        print(f"\nnow run: python -m modelscan_lite scan {args.dir}")
+        return 0
     root = Path(args.dir)
     mpath = root / "model.manifest.json"
     if args.cmd == "pin":

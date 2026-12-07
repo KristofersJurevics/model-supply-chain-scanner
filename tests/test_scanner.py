@@ -108,5 +108,37 @@ class Manifest(unittest.TestCase):
         self.assertEqual(manifest.verify(root, root / "model.manifest.json"), ["modified: w.pkl"])
 
 
+class Samples(unittest.TestCase):
+    """The shipped sample set must keep producing one of each verdict, and the CLI must exit 2 on it."""
+
+    def setUp(self):
+        from modelscan_lite.samples import write_samples
+        self.root = Path(tempfile.mkdtemp())
+        self.paths = write_samples(self.root)
+
+    def test_expected_verdicts(self):
+        got = {p.name: scan_file(p).verdict for p in self.paths}
+        self.assertEqual(got, {
+            "checkpoint.pt": "malicious",
+            "custom_head.pkl": "review",
+            "model.safetensors": "clean",
+            "pytorch_model.bin": "malicious",
+            "renamed.safetensors": "error",
+            "state_dict.pkl": "clean",
+        })
+
+    def test_payload_is_only_getcwd(self):
+        dangerous = {i.ref for p in self.paths for i in scan_file(p).imports if i.severity == "dangerous"}
+        self.assertEqual(dangerous, {"os.getcwd"})
+
+    def test_cli_exit_code(self):
+        import contextlib
+        from modelscan_lite.__main__ import main
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["scan", str(self.root)]), 2)
+            self.assertEqual(main(["scan", str(self.root / "state_dict.pkl")]), 0)
+            self.assertEqual(main(["scan", str(self.root / "custom_head.pkl")]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

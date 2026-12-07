@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a format, a check, or an output mode.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What artifact or workflow does the scanner not handle today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: The behaviour you want, and the verdict or output you'd expect.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: How to build a harmless sample
+      description: Steps or code that produce a test file for this. Please do not attach weaponized files.
+      render: python
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
