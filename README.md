@@ -1,6 +1,6 @@
 # ML Model Supply-Chain Scanner (`modelscan_lite`)
 
-![ci](https://github.com/Saivignesh-1177/model-supply-chain-scanner/actions/workflows/ci.yml/badge.svg)
+![ci](https://github.com/Saivignesh-1177/model-supply-chain-scanner/actions/workflows/ci.yml/badge.svg) [![license](https://img.shields.io/github/license/Saivignesh-1177/model-supply-chain-scanner)](LICENSE)
 
 **Problem:** `torch.load()`, `pickle.load()` and `joblib.load()` execute code. A model downloaded from a public
 hub can carry a `__reduce__` payload that runs the moment someone loads it. This is OWASP **LLM03 Supply
